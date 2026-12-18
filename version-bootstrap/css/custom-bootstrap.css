@@ -105,6 +105,10 @@ h1, h2, h3, h4, h5, .font-heading {
   object-fit: contain;
 }
 
+.opn-brand-text {
+  min-width: 0;
+}
+
 .opn-brand-title {
   font-family: 'Fraunces', Georgia, serif;
   font-weight: 700;
@@ -122,12 +126,19 @@ h1, h2, h3, h4, h5, .font-heading {
   font-weight: 700;
   display: block;
   line-height: 1.45;
+  white-space: nowrap;
+}
+
+.opn-cat-sticky {
+  top: 58px;
+  z-index: 1020;
 }
 
 .opn-header-actions {
   display: flex;
   align-items: center;
   gap: 0.45rem;
+  flex-shrink: 0;
 }
 
 .opn-header-btn {
@@ -144,6 +155,29 @@ h1, h2, h3, h4, h5, .font-heading {
   cursor: pointer;
   text-decoration: none;
   transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+@media (max-width: 440px) {
+  .opn-top-navbar {
+    padding: 0.45rem 0.7rem;
+  }
+  .opn-brand-img {
+    height: 38px;
+  }
+  .opn-brand-title {
+    font-size: 1rem;
+  }
+  .opn-brand-subtitle {
+    font-size: 0.56rem;
+    letter-spacing: 0.04em;
+  }
+  .opn-header-btn {
+    padding: 0.3rem 0.52rem;
+    font-size: 0.72rem;
+  }
+  .opn-cat-sticky {
+    top: 54px;
+  }
 }
 
 .opn-header-btn-outline {
@@ -219,6 +253,18 @@ h1, h2, h3, h4, h5, .font-heading {
   background-color: var(--opn-sand-muted);
   color: var(--opn-espresso);
   border-color: var(--opn-espresso);
+}
+
+.btn-check:checked + .btn-opn-outline,
+.btn-opn-outline.active {
+  background-color: var(--opn-espresso);
+  border-color: var(--opn-espresso);
+  color: #FFFFFF;
+}
+
+.opn-pay-methods .btn {
+  font-size: 0.76rem;
+  padding: 0.4rem 0.35rem;
 }
 
 /* Hero Carousel Mobile : 100% identique à la version W3C (.w3c-hero & .w3c-hero-overlay) */
@@ -667,6 +713,7 @@ dialog.w3c-dialog {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 0;
+  overflow: hidden;
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.5;
@@ -698,6 +745,7 @@ dialog.w3c-dialog h3 {
 .w3c-dialog-body {
   padding: 1rem 1.1rem;
   overflow-y: auto;
+  overflow-x: hidden;
   max-height: 68vh;
 }
 
@@ -787,8 +835,14 @@ dialog.w3c-dialog h3 {
 
 .w3c-form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.6rem;
+}
+
+.w3c-form-row .w3c-btn {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
 }
 
 .w3c-form-group {

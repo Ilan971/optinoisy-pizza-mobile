@@ -15,6 +15,7 @@
     panier: [],
     codePromoActif: null,
     modeReception: "livraison_interne",
+    methodePaiement: "cb",
     clientConnecte: null,
     positionClient: {
       lat: 48.8435,
@@ -62,13 +63,18 @@
     toast.show();
   }
 
+  function setActiveBottomTab(tabId) {
+    document.querySelectorAll(".opn-bottom-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.id === tabId);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initDefaultSizes();
     loadPersistedState();
     renderHeroCarousel();
     renderCategoryPills();
     renderProductsGrid();
-    renderGeoPresets();
     initLeafletMap();
     updateDeliveryUI();
     renderCart();
@@ -84,10 +90,30 @@
     });
   }
 
+  function getRegisteredAccounts() {
+    try {
+      const raw = localStorage.getItem("opn_accounts_v2");
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveRegisteredAccount(acc) {
+    if (!acc || !acc.email) return;
+    try {
+      const list = getRegisteredAccounts().filter(
+        (u) => u && u.email && u.email.toLowerCase() !== acc.email.toLowerCase()
+      );
+      list.push(JSON.parse(JSON.stringify(acc)));
+      localStorage.setItem("opn_accounts_v2", JSON.stringify(list));
+    } catch (e) {}
+  }
+
   function loadPersistedState() {
     try {
       const savedCart = localStorage.getItem("opn_cart_v2");
-      if (savedCart) {
+      if (savedCart !== null) {
         state.panier = JSON.parse(savedCart);
       } else {
         state.panier = JSON.parse(JSON.stringify(DATA.panierInitialAmorce));
@@ -95,10 +121,11 @@
       }
 
       const savedUser = localStorage.getItem("opn_user_v2");
-      if (savedUser) {
+      if (savedUser !== null) {
         state.clientConnecte = JSON.parse(savedUser);
       } else {
         state.clientConnecte = JSON.parse(JSON.stringify(DATA.clientDemo));
+        saveUser();
       }
     } catch (e) {
       state.panier = JSON.parse(JSON.stringify(DATA.panierInitialAmorce));
@@ -117,7 +144,7 @@
       if (state.clientConnecte) {
         localStorage.setItem("opn_user_v2", JSON.stringify(state.clientConnecte));
       } else {
-        localStorage.removeItem("opn_user_v2");
+        localStorage.setItem("opn_user_v2", "null");
       }
     } catch (e) {}
   }
@@ -139,7 +166,9 @@
 
     inner.innerHTML = DATA.heroSlides
       .map(
-        (slide, idx) => `
+        (slide, idx) => {
+          const titleTag = idx === 0 ? "h1" : "h2";
+          return `
         <div class="carousel-item ${idx === 0 ? "active" : ""}">
           <div class="opn-hero-slide">
             <img src="${slide.image}" alt="${slide.titre}">
@@ -148,7 +177,7 @@
                 <button type="button" class="opn-hero-tag" onclick="handleHeroAction('${slide.id}')">${slide.badge}</button>
               </div>
               <div>
-                <h1 class="opn-hero-title">${slide.titre}</h1>
+                <${titleTag} class="opn-hero-title">${slide.titre}</${titleTag}>
                 <p class="opn-hero-subtitle">${slide.sousTitre}</p>
                 <button type="button" class="opn-hero-cta" onclick="handleHeroAction('${slide.id}')">
                   ${slide.ctaTexte} →
@@ -157,7 +186,8 @@
             </div>
           </div>
         </div>
-      `
+      `;
+        }
       )
       .join("");
   }
@@ -338,6 +368,8 @@
     state.recherche = "";
     const sInput = document.getElementById("searchInput");
     if (sInput) sInput.value = "";
+    const titleEl = document.getElementById("activeCategoryTitle");
+    if (titleEl) titleEl.textContent = "Toute la Carte";
     renderCategoryPills();
     renderProductsGrid();
   };
@@ -489,12 +521,13 @@
 
   // 5. PANIER
   function addItemToCart(newItem) {
+    const newSupKey = JSON.stringify([...(newItem.supplements || [])].sort());
     const existing = state.panier.find(
       (item) =>
         item.produitId === newItem.produitId &&
         item.tailleCode === newItem.tailleCode &&
         item.baseLabel === newItem.baseLabel &&
-        JSON.stringify(item.supplements) === JSON.stringify(newItem.supplements)
+        JSON.stringify([...(item.supplements || [])].sort()) === newSupKey
     );
 
     if (existing) {
@@ -627,21 +660,6 @@
   }
 
   // 6. GÉOLOCALISATION INTERNE & PASSERELLES UBER EATS / DELIVEROO
-  function renderGeoPresets() {
-    const container = document.getElementById("presetGeoButtons");
-    if (!container) return;
-    container.innerHTML = DATA.positionsGeolocPreset
-      .map(
-        (preset) => `
-        <button type="button" class="btn btn-sm btn-opn-outline text-start d-flex justify-content-between align-items-center py-1 px-2" onclick="applyGeoPreset('${preset.id}')">
-          <span class="small"><i class="bi bi-geo-alt me-1"></i>${preset.label}</span>
-          <span class="opn-badge-editorial" style="font-size: 0.62rem;">Tester</span>
-        </button>
-      `
-      )
-      .join("");
-  }
-
   function initLeafletMap() {
     const mapEl = document.getElementById("bootstrapGeoMap");
     if (!mapEl || typeof L === "undefined") return;
@@ -729,17 +747,12 @@
     renderCart();
   }
 
-  window.applyGeoPreset = function (presetId) {
-    const preset = DATA.positionsGeolocPreset.find((p) => p.id === presetId);
-    if (!preset) return;
-    setClientCoordinates(preset.lat, preset.lng, preset.adresse);
-  };
-
   function updateDeliveryUI() {
     const { distanceKm, adresse, eligibleInterne } = state.positionClient;
     const badgeEl = document.getElementById("currentDistanceBadge");
     const etaEl = document.getElementById("currentEtaLabel");
     const alertBox = document.getElementById("geoResultAlert");
+    const iconEl = document.getElementById("geoStatusIcon");
     const titleEl = document.getElementById("geoStatusTitle");
     const descEl = document.getElementById("geoStatusDesc");
 
@@ -759,12 +772,14 @@
         alertBox.style.background = "var(--opn-olive-bg)";
         alertBox.style.borderColor = "rgba(46, 74, 54, 0.3)";
         alertBox.style.color = "var(--opn-olive)";
+        if (iconEl) iconEl.className = "bi bi-check-circle-fill fs-5";
         titleEl.textContent = `Éligible Livraison Interne O'Pti Noisy (${distanceKm} km)`;
         descEl.textContent = `${adresse} • Livraison par notre livreur interne en ~${estMin} min (Offerte dès 18 €).`;
       } else {
         alertBox.style.background = "#FDF2EF";
         alertBox.style.borderColor = "rgba(184, 58, 36, 0.35)";
         alertBox.style.color = "var(--opn-terracotta)";
+        if (iconEl) iconEl.className = "bi bi-exclamation-triangle-fill fs-5";
         titleEl.textContent = `Hors Rayon Interne 5 km (${distanceKm} km de Noisy)`;
         descEl.textContent = `${adresse} • Commandez via nos passerelles partenaires Uber Eats ou Deliveroo ci-dessous.`;
       }
@@ -818,6 +833,12 @@
     state.modeReception = partnerKey;
     updateDeliveryUI();
     renderCart();
+
+    const offcanvasEl = document.getElementById("offcanvasPanier");
+    if (offcanvasEl) {
+      const offcanvasInst = bootstrap.Offcanvas.getInstance(offcanvasEl);
+      if (offcanvasInst) offcanvasInst.hide();
+    }
 
     const badge = document.getElementById("gatewayModalBadge");
     const heading = document.getElementById("gatewayModalHeading");
@@ -964,11 +985,30 @@
           () => {
             btnRealGeo.disabled = false;
             btnRealGeo.innerHTML = `<i class="bi bi-crosshair me-1"></i> Me géolocaliser via le GPS de l'appareil`;
-            window.applyGeoPreset("pos-noisy-centre");
+            const def = DATA.positionsGeolocPreset[0];
+            setClientCoordinates(def.lat, def.lng, def.adresse);
             showToast("Simulation sur Noisy-le-Grand activée");
           },
           { enableHighAccuracy: true, timeout: 6000 }
         );
+      });
+    }
+
+    const btnPreferInternal = document.getElementById("btnPreferInternalGateway");
+    if (btnPreferInternal) {
+      btnPreferInternal.addEventListener("click", () => {
+        const modalEl = document.getElementById("modalExternalGateway");
+        const modalInst = bootstrap.Modal.getInstance(modalEl);
+        if (modalInst) modalInst.hide();
+
+        if (!state.positionClient.eligibleInterne) {
+          showToast("Adresse hors rayon 5 km : choisissez À Emporter ou une passerelle partenaire");
+          return;
+        }
+        state.modeReception = "livraison_interne";
+        updateDeliveryUI();
+        renderCart();
+        showToast("Mode Livraison Interne O'Pti Noisy activé");
       });
     }
 
@@ -994,6 +1034,45 @@
       });
     }
 
+    const cbFieldsWrap = document.getElementById("cbFieldsWrap");
+    const cardPreviewBox = document.getElementById("cardPreviewBox");
+    const expressPayInfo = document.getElementById("expressPayInfo");
+    const expressPayTitle = document.getElementById("expressPayTitle");
+    const expressPayDesc = document.getElementById("expressPayDesc");
+    const paySubmitVerb = document.getElementById("paySubmitVerb");
+    const cbInputIds = ["inputCardHolder", "inputCardNumber", "inputCardExpiry", "inputCardCvv"];
+
+    function setPaymentMethod(method) {
+      state.methodePaiement = method;
+      const isCb = method === "cb";
+      if (cbFieldsWrap) cbFieldsWrap.classList.toggle("d-none", !isCb);
+      if (cardPreviewBox) cardPreviewBox.classList.toggle("d-none", !isCb);
+      if (expressPayInfo) expressPayInfo.classList.toggle("d-none", isCb);
+
+      cbInputIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.required = isCb;
+      });
+
+      if (method === "apple_pay") {
+        if (expressPayTitle) expressPayTitle.innerHTML = `<i class="bi bi-apple me-1"></i>Apple Pay prêt`;
+        if (expressPayDesc) expressPayDesc.textContent = "Confirmez votre commande avec Face ID ou Touch ID.";
+        if (paySubmitVerb) paySubmitVerb.textContent = "Payer avec Apple Pay";
+      } else if (method === "google_pay") {
+        if (expressPayTitle) expressPayTitle.innerHTML = `<i class="bi bi-google me-1"></i>Google Pay prêt`;
+        if (expressPayDesc) expressPayDesc.textContent = "Confirmez votre commande via votre portefeuille Google.";
+        if (paySubmitVerb) paySubmitVerb.textContent = "Payer avec Google Pay";
+      } else {
+        if (paySubmitVerb) paySubmitVerb.textContent = "Confirmer et régler";
+      }
+    }
+
+    document.querySelectorAll('input[name="payMethod"]').forEach((radio) => {
+      radio.addEventListener("change", (e) => {
+        if (e.target.checked) setPaymentMethod(e.target.value);
+      });
+    });
+
     const btnCheckout = document.getElementById("btnProceedCheckout");
     if (btnCheckout) {
       btnCheckout.addEventListener("click", () => {
@@ -1004,6 +1083,18 @@
         const offcanvasEl = document.getElementById("offcanvasPanier");
         const offcanvasInst = bootstrap.Offcanvas.getInstance(offcanvasEl);
         if (offcanvasInst) offcanvasInst.hide();
+
+        const holderName = state.clientConnecte
+          ? `${state.clientConnecte.prenom} ${state.clientConnecte.nom}`.toUpperCase()
+          : "CLIENT O'PTI NOISY";
+        const holderInput = document.getElementById("inputCardHolder");
+        const holderPreview = document.getElementById("cardPreviewHolder");
+        if (holderInput) holderInput.value = holderName;
+        if (holderPreview) holderPreview.textContent = holderName;
+
+        const cbRadio = document.getElementById("payMethodCb");
+        if (cbRadio) cbRadio.checked = true;
+        setPaymentMethod("cb");
 
         document.getElementById("paymentStepForm").classList.remove("d-none");
         document.getElementById("paymentStepSuccess").classList.add("d-none");
@@ -1050,6 +1141,33 @@
         const orderNum = "OPN-2026-" + Math.floor(100 + Math.random() * 899);
         document.getElementById("confirmedOrderNumber").textContent = orderNum;
 
+        const modeHistoryMap = {
+          livraison_interne: "Livraison Interne O'Pti Noisy",
+          click_collect: "Retrait sur place",
+          ubereats: "Passerelle Uber Eats",
+          deliveroo: "Passerelle Deliveroo"
+        };
+        const payLabelMap = {
+          cb: "Transaction bancaire 3D-Secure acceptée",
+          apple_pay: "Règlement Apple Pay validé",
+          google_pay: "Règlement Google Pay validé"
+        };
+        const step1Sub = document.getElementById("trackStep1Sub");
+        if (step1Sub) step1Sub.textContent = payLabelMap[state.methodePaiement] || payLabelMap.cb;
+
+        const step3Icon = document.getElementById("trackStep3Icon");
+        const step3Title = document.getElementById("trackStep3Title");
+        const step3Sub = document.getElementById("trackStep3Sub");
+        if (state.modeReception === "click_collect") {
+          if (step3Icon) step3Icon.className = "bi bi-shop fs-5";
+          if (step3Title) step3Title.textContent = "3. Retrait au comptoir O'Pti Noisy";
+          if (step3Sub) step3Sub.textContent = "Prête au comptoir dans 15 min";
+        } else {
+          if (step3Icon) step3Icon.className = "bi bi-bicycle fs-5";
+          if (step3Title) step3Title.textContent = "3. Livraison géolocalisée en route";
+          if (step3Sub) step3Sub.textContent = `Livraison estimée (${modeHistoryMap[state.modeReception] || "Livraison Interne"})`;
+        }
+
         if (state.clientConnecte) {
           const resume = state.panier
             .map((i) => `${i.quantite}x ${i.nom} (${i.tailleLabel})`)
@@ -1059,10 +1177,7 @@
             numero: orderNum,
             date: "Aujourd'hui • En direct",
             articles: resume,
-            mode:
-              state.modeReception === "click_collect"
-                ? "Retrait sur place"
-                : "Livraison Géolocalisée",
+            mode: modeHistoryMap[state.modeReception] || "Livraison Interne O'Pti Noisy",
             total: totals.totalTtc,
             statut: "En cuisson"
           });
@@ -1071,10 +1186,16 @@
             (state.clientConnecte.pointsFidelite || 50) + 15
           );
           saveUser();
+          saveRegisteredAccount(state.clientConnecte);
           renderAccountView();
         }
 
         state.panier = [];
+        state.codePromoActif = null;
+        const promoInput = document.getElementById("promoCodeInput");
+        const promoFeedback = document.getElementById("promoFeedback");
+        if (promoInput) promoInput.value = "";
+        if (promoFeedback) promoFeedback.textContent = "";
         saveCart();
         renderCart();
 
@@ -1084,15 +1205,28 @@
       });
     }
 
+    // Navigation basse active sur ouverture/fermeture Panier & Compte
+    const offcanvasCartEl = document.getElementById("offcanvasPanier");
+    if (offcanvasCartEl) {
+      offcanvasCartEl.addEventListener("show.bs.offcanvas", () => setActiveBottomTab("navTabCart"));
+      offcanvasCartEl.addEventListener("hidden.bs.offcanvas", () => setActiveBottomTab("navTabMenu"));
+    }
+
     // Ouverture / Fermeture du Dialog Compte Client & Fidélité (Identique W3C)
+    const dialogAccountEl = document.getElementById("dialogAccount");
     document.getElementById("headerAccountBtn").addEventListener("click", () => {
-      document.getElementById("dialogAccount").showModal();
+      setActiveBottomTab("navTabAccount");
+      dialogAccountEl.showModal();
     });
     document.getElementById("navTabAccount").addEventListener("click", () => {
-      document.getElementById("dialogAccount").showModal();
+      setActiveBottomTab("navTabAccount");
+      dialogAccountEl.showModal();
     });
     document.getElementById("btnCloseAccount").addEventListener("click", () => {
-      document.getElementById("dialogAccount").close();
+      dialogAccountEl.close();
+    });
+    dialogAccountEl.addEventListener("close", () => {
+      setActiveBottomTab("navTabMenu");
     });
 
     const tabReg = document.getElementById("w3cTabBtnRegister");
@@ -1101,25 +1235,6 @@
     const formLog = document.getElementById("w3cLoginForm");
     const loginErrAlert = document.getElementById("w3cLoginErrorAlert");
     const loginErrText = document.getElementById("w3cLoginErrorText");
-
-    function getRegisteredAccounts() {
-      try {
-        const raw = localStorage.getItem("opn_accounts_v2");
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveRegisteredAccount(acc) {
-      try {
-        const list = getRegisteredAccounts().filter(
-          (u) => u.email.toLowerCase() !== acc.email.toLowerCase()
-        );
-        list.push(acc);
-        localStorage.setItem("opn_accounts_v2", JSON.stringify(list));
-      } catch (e) {}
-    }
 
     tabReg.addEventListener("click", () => {
       tabReg.className = "w3c-btn w3c-btn-espresso";
@@ -1164,7 +1279,7 @@
       const emailSaisi = document.getElementById("w3cLoginEmail").value.trim().toLowerCase();
       const passSaisi = document.getElementById("w3cLoginPass").value;
 
-      const allAccounts = [DATA.clientDemo, ...getRegisteredAccounts()];
+      const allAccounts = [...getRegisteredAccounts(), DATA.clientDemo];
       const foundAccount = allAccounts.find(
         (acc) => acc && acc.email && acc.email.toLowerCase() === emailSaisi
       );
@@ -1187,7 +1302,10 @@
     });
 
     document.getElementById("w3cBtnDemoLogin").addEventListener("click", () => {
-      state.clientConnecte = JSON.parse(JSON.stringify(DATA.clientDemo));
+      const savedDemo = getRegisteredAccounts().find(
+        (u) => u && u.email && u.email.toLowerCase() === DATA.clientDemo.email.toLowerCase()
+      );
+      state.clientConnecte = JSON.parse(JSON.stringify(savedDemo || DATA.clientDemo));
       saveUser();
       renderAccountView();
       showToast("Profil démo chargé");
@@ -1202,6 +1320,8 @@
   }
 
   window.scrollToSection = function (sectionId) {
+    if (sectionId === "sectionMenu") setActiveBottomTab("navTabMenu");
+    else if (sectionId === "sectionLivraisonGeoloc") setActiveBottomTab("navTabGeo");
     const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });

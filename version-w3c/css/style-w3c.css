@@ -126,6 +126,10 @@ select {
   object-fit: contain;
 }
 
+.w3c-brand-text {
+  min-width: 0;
+}
+
 .w3c-brand-title {
   font-family: var(--font-heading);
   font-weight: 700;
@@ -142,12 +146,37 @@ select {
   font-weight: 700;
   display: block;
   line-height: 1.45;
+  white-space: nowrap;
 }
 
 .w3c-header-actions {
   display: flex;
   align-items: center;
   gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 440px) {
+  .w3c-header {
+    padding: 0.45rem 0.7rem;
+  }
+  .w3c-brand-img {
+    height: 38px;
+  }
+  .w3c-brand-title {
+    font-size: 1rem;
+  }
+  .w3c-brand-sub {
+    font-size: 0.56rem;
+    letter-spacing: 0.04em;
+  }
+  .w3c-header .w3c-btn-sm {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.72rem;
+  }
+  .w3c-cat-nav {
+    top: 54px;
+  }
 }
 
 /* Boutons Génériques Mats W3C */
@@ -215,6 +244,9 @@ select {
 
 .w3c-btn-block {
   width: 100%;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
 }
 
 /* Hero Slider Mobile */
@@ -408,6 +440,12 @@ select {
   background-color: var(--bg-cream);
   border-bottom: 1px solid var(--border-subtle);
   scrollbar-width: none;
+}
+
+@media (max-width: 440px) {
+  .w3c-cat-nav {
+    top: 54px;
+  }
 }
 
 .w3c-cat-nav::-webkit-scrollbar {
@@ -673,6 +711,7 @@ dialog.w3c-dialog {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 0;
+  overflow: hidden;
 }
 
 dialog.w3c-dialog::backdrop {
@@ -691,6 +730,7 @@ dialog.w3c-dialog::backdrop {
 .w3c-dialog-body {
   padding: 1rem 1.1rem;
   overflow-y: auto;
+  overflow-x: hidden;
   max-height: 68vh;
 }
 
@@ -723,11 +763,34 @@ dialog.w3c-dialog::backdrop {
   margin-bottom: 0.85rem;
 }
 
+.w3c-pay-methods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.w3c-pay-methods .w3c-btn {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+  padding: 0.36rem 0.25rem;
+  font-size: 0.72rem;
+}
+
 /* Grille Formulaires */
 .w3c-form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.6rem;
+}
+
+.w3c-form-row .w3c-btn {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+  padding: 0.45rem 0.5rem;
+  font-size: 0.78rem;
 }
 
 .w3c-form-group {
@@ -806,9 +869,9 @@ dialog.w3c-dialog::backdrop {
 /* Toast Notification W3C */
 .w3c-toast {
   position: fixed;
-  top: 14px;
+  top: 64px;
   left: 50%;
-  transform: translateX(-50%) translateY(-100px);
+  transform: translateX(-50%) translateY(-140px);
   background-color: var(--espresso);
   color: #ffffff;
   padding: 0.55rem 1.15rem;
@@ -817,6 +880,8 @@ dialog.w3c-dialog::backdrop {
   font-weight: 600;
   z-index: 200;
   transition: transform 0.25s ease;
+  max-width: calc(100vw - 2rem);
+  text-align: center;
 }
 
 .w3c-toast.show {

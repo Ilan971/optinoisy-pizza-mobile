@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <!-- Feuille de style 100% CSS3 W3C Native -->
-  <link rel="stylesheet" href="css/style-w3c.css?v=9">
+  <link rel="stylesheet" href="css/style-w3c.css?v=10">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
     <header class="w3c-header">
       <a href="#w3cTop" class="w3c-brand">
         <img src="../assets/img/logo-optinoisy.png" alt="Logo O'Pti Noisy Pizza" class="w3c-brand-img" width="49" height="44">
-        <span>
+        <span class="w3c-brand-text">
           <span class="w3c-brand-title">O'Pti Noisy</span>
           <span class="w3c-brand-sub">Forno a Legna • Standard W3C</span>
         </span>
@@ -165,7 +165,7 @@
       <div id="w3cGeoMap" aria-label="Carte de livraison O'Pti Noisy"></div>
 
       <div id="w3cGeoAlertBox" class="w3c-alert w3c-alert-success" role="status" style="display: flex; align-items: flex-start; gap: 0.5rem;">
-        <i class="bi bi-check-circle-fill" style="font-size: 1.2rem;"></i>
+        <i id="w3cGeoAlertIcon" class="bi bi-check-circle-fill" style="font-size: 1.2rem; flex-shrink: 0;"></i>
         <div>
           <strong id="w3cGeoAlertTitle">Zone Interne Couverte (1,2 km)</strong>
           <div id="w3cGeoAlertDesc" style="margin-top: 0.2rem;">
@@ -338,8 +338,8 @@
 
       <!-- VUE DÉCONNECTÉ -->
       <div id="w3cAccountLoggedOut">
-        <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: var(--surface-paper); border: 1px solid var(--border-strong); margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center;">
-          <div>
+        <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: var(--surface-paper); border: 1px solid var(--border-strong); margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+          <div style="min-width: 0;">
             <div style="font-size: 0.8rem; font-weight: 700; color: var(--espresso);">Compte Démo Pré-rempli</div>
             <div style="font-size: 0.72rem; color: var(--espresso-soft);">Charger le profil Lucas Martin</div>
           </div>
@@ -417,10 +417,10 @@
       <!-- VUE CONNECTÉ -->
       <div id="w3cAccountLoggedIn" class="hidden">
         <div style="padding: 0.85rem; border-radius: var(--radius-sm); background: var(--surface-paper); border: 1px solid var(--border-subtle); margin-bottom: 0.85rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem;">
+            <div style="min-width: 0; flex: 1;">
               <strong id="w3cUserFullName" style="font-family: var(--font-heading); font-size: 1rem;">Lucas Martin</strong>
-              <div id="w3cUserEmail" style="font-size: 0.76rem; color: var(--espresso-soft);">lucas.martin@etudiant.uvsq.fr</div>
+              <div id="w3cUserEmail" style="font-size: 0.76rem; color: var(--espresso-soft); overflow-wrap: anywhere;">lucas.martin@etudiant.uvsq.fr</div>
             </div>
             <button type="button" class="w3c-btn w3c-btn-sm w3c-btn-outline" id="w3cBtnLogout">Déconnexion</button>
           </div>
@@ -460,7 +460,7 @@
 
       <!-- Étape Formulaire CB -->
       <div id="w3cPaymentFormWrap">
-        <div class="w3c-cb-card">
+        <div class="w3c-cb-card" id="w3cCardPreviewBox">
           <div style="display: flex; justify-content: space-between; font-size: 0.72rem; opacity: 0.85; margin-bottom: 0.65rem;">
             <span>O'PTI NOISY • CB / VISA</span>
             <span><i class="bi bi-shield-check"></i> 3D SECURE</span>
@@ -474,33 +474,41 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; margin-bottom: 0.85rem;" role="group" aria-label="Méthode de paiement">
-          <button type="button" class="w3c-btn w3c-btn-sm w3c-btn-espresso"><i class="bi bi-credit-card me-1"></i>Carte Bancaire</button>
-          <button type="button" class="w3c-btn w3c-btn-sm w3c-btn-outline"><i class="bi bi-apple me-1"></i>Apple Pay</button>
-          <button type="button" class="w3c-btn w3c-btn-sm w3c-btn-outline"><i class="bi bi-google me-1"></i>Google Pay</button>
+        <div class="w3c-pay-methods" role="group" aria-label="Méthode de paiement">
+          <button type="button" class="w3c-btn w3c-btn-sm w3c-btn-espresso" data-pay-method="cb" aria-pressed="true"><i class="bi bi-credit-card me-1"></i>Carte Bancaire</button>
+          <button type="button" class="w3c-btn w3c-btn-sm w3c-btn-outline" data-pay-method="apple_pay" aria-pressed="false"><i class="bi bi-apple me-1"></i>Apple Pay</button>
+          <button type="button" class="w3c-btn w3c-btn-sm w3c-btn-outline" data-pay-method="google_pay" aria-pressed="false"><i class="bi bi-google me-1"></i>Google Pay</button>
         </div>
 
         <form id="w3cPaymentForm">
-          <div class="w3c-form-group">
-            <label for="w3cInputCardName" class="w3c-label">Titulaire de la carte *</label>
-            <input type="text" id="w3cInputCardName" class="w3c-input" required value="LUCAS MARTIN">
-          </div>
-          <div class="w3c-form-group">
-            <label for="w3cInputCardNum" class="w3c-label">Numéro de carte (16 chiffres) *</label>
-            <input type="text" id="w3cInputCardNum" class="w3c-input" required maxlength="19" value="4970 1234 5678 2026">
-          </div>
-          <div class="w3c-form-row">
+          <div id="w3cCbFieldsWrap">
             <div class="w3c-form-group">
-              <label for="w3cInputCardExp" class="w3c-label">Expiration (MM/AA) *</label>
-              <input type="text" id="w3cInputCardExp" class="w3c-input" required maxlength="5" value="10/28">
+              <label for="w3cInputCardName" class="w3c-label">Titulaire de la carte *</label>
+              <input type="text" id="w3cInputCardName" class="w3c-input" required value="LUCAS MARTIN">
             </div>
             <div class="w3c-form-group">
-              <label for="w3cInputCardCvv" class="w3c-label">Code CVV *</label>
-              <input type="password" id="w3cInputCardCvv" class="w3c-input" required maxlength="3" value="842">
+              <label for="w3cInputCardNum" class="w3c-label">Numéro de carte (16 chiffres) *</label>
+              <input type="text" id="w3cInputCardNum" class="w3c-input" required maxlength="19" value="4970 1234 5678 2026">
+            </div>
+            <div class="w3c-form-row">
+              <div class="w3c-form-group">
+                <label for="w3cInputCardExp" class="w3c-label">Expiration (MM/AA) *</label>
+                <input type="text" id="w3cInputCardExp" class="w3c-input" required maxlength="5" value="10/28">
+              </div>
+              <div class="w3c-form-group">
+                <label for="w3cInputCardCvv" class="w3c-label">Code CVV *</label>
+                <input type="password" id="w3cInputCardCvv" class="w3c-input" required maxlength="3" value="842">
+              </div>
             </div>
           </div>
+
+          <div id="w3cExpressPayInfo" class="hidden" style="padding: 0.85rem; border-radius: var(--radius-sm); background: var(--surface-paper); border: 1px solid var(--border-strong); margin-bottom: 0.85rem; text-align: center; font-size: 0.82rem;">
+            <strong id="w3cExpressPayTitle" style="display: block; margin-bottom: 0.2rem;">Paiement Express</strong>
+            <span id="w3cExpressPayDesc" style="color: var(--espresso-soft);">Validation sécurisée en un clic sur votre appareil.</span>
+          </div>
+
           <button type="submit" class="w3c-btn w3c-btn-terracotta w3c-btn-block" style="margin-top: 0.4rem;">
-            <i class="bi bi-lock-fill me-1"></i> Confirmer et régler <span id="w3cPaySubmitAmount">25,40 €</span>
+            <i class="bi bi-lock-fill me-1"></i> <span id="w3cPaySubmitVerb">Confirmer et régler</span> <span id="w3cPaySubmitAmount">25,40 €</span>
           </button>
         </form>
       </div>
@@ -520,7 +528,7 @@
             <i class="bi bi-check-circle-fill" style="color: var(--olive); font-size: 1.1rem;"></i>
             <div>
               <strong>1. Règlement en ligne accepté</strong>
-              <div style="font-size: 0.72rem; color: var(--espresso-soft);">Transaction bancaire validée</div>
+              <div id="w3cTrackStep1Sub" style="font-size: 0.72rem; color: var(--espresso-soft);">Transaction bancaire validée</div>
             </div>
           </div>
           <div style="padding: 0.65rem; border-radius: 6px; background: #fdf2ef; border-left: 4px solid var(--terracotta); display: flex; align-items: center; gap: 0.6rem;">
@@ -531,10 +539,10 @@
             </div>
           </div>
           <div style="padding: 0.65rem; border-radius: 6px; background: var(--surface-paper); border-left: 4px solid var(--border-strong); display: flex; align-items: center; gap: 0.6rem;">
-            <i class="bi bi-bicycle" style="color: var(--espresso-soft); font-size: 1.1rem;"></i>
+            <i id="w3cTrackStep3Icon" class="bi bi-bicycle" style="color: var(--espresso-soft); font-size: 1.1rem;"></i>
             <div>
-              <strong>3. Livraison géolocalisée en route</strong>
-              <div style="font-size: 0.72rem; color: var(--espresso-soft);">Livreur O'Pti Noisy prêt au départ</div>
+              <strong id="w3cTrackStep3Title">3. Livraison géolocalisée en route</strong>
+              <div id="w3cTrackStep3Sub" style="font-size: 0.72rem; color: var(--espresso-soft);">Livreur O'Pti Noisy prêt au départ</div>
             </div>
           </div>
         </div>
@@ -588,8 +596,8 @@
   </div>
 
   <!-- SCRIPTS -->
-  <script src="../shared/data.js?v=9"></script>
+  <script src="../shared/data.js?v=10"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/app-w3c.js?v=9"></script>
+  <script src="js/app-w3c.js?v=10"></script>
 </body>
 </html>

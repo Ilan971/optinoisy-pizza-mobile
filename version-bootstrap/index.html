@@ -12,7 +12,7 @@
   <!-- Google Fonts : Fraunces (Titres éditoriaux) & Plus Jakarta Sans (Corps UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 
   <!-- Bootstrap 5.3.3 CSS & Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <!-- Styles personnalisés O'Pti Noisy (Direction Trattoria Éditoriale) -->
-  <link rel="stylesheet" href="css/custom-bootstrap.css?v=9">
+  <link rel="stylesheet" href="css/custom-bootstrap.css?v=10">
 </head>
 <body>
 
@@ -33,7 +33,7 @@
     <header class="opn-top-navbar">
       <a href="#topApp" class="opn-brand-logo">
         <img src="../assets/img/logo-optinoisy.png" alt="Logo O'Pti Noisy Pizza" class="opn-brand-img" width="49" height="44">
-        <span>
+        <span class="opn-brand-text">
           <span class="opn-brand-title">O'Pti Noisy</span>
           <span class="opn-brand-subtitle">Forno a Legna • Bootstrap 5</span>
         </span>
@@ -79,28 +79,28 @@
       <!-- 4 Choix rapides de canal BtoC -->
       <div class="row g-2" id="deliveryChannelSelector">
         <div class="col-6">
-          <div class="opn-mode-pill active-interne d-flex align-items-center justify-content-between" data-mode="livraison_interne" onclick="selectDeliveryMode('livraison_interne')">
+          <button type="button" class="opn-mode-pill active-interne w-100 d-flex align-items-center justify-content-between" data-mode="livraison_interne" onclick="selectDeliveryMode('livraison_interne')">
             <span><i class="bi bi-bicycle me-1"></i>Livraison Interne</span>
             <span class="small opacity-75">Dès 0 €</span>
-          </div>
+          </button>
         </div>
         <div class="col-6">
-          <div class="opn-mode-pill d-flex align-items-center justify-content-between" data-mode="click_collect" onclick="selectDeliveryMode('click_collect')">
+          <button type="button" class="opn-mode-pill w-100 d-flex align-items-center justify-content-between" data-mode="click_collect" onclick="selectDeliveryMode('click_collect')">
             <span><i class="bi bi-shop me-1"></i>À Emporter</span>
             <span class="small opacity-75">15 min</span>
-          </div>
+          </button>
         </div>
         <div class="col-6">
-          <div class="opn-mode-pill d-flex align-items-center justify-content-between" data-mode="ubereats" onclick="selectDeliveryMode('ubereats')">
+          <button type="button" class="opn-mode-pill w-100 d-flex align-items-center justify-content-between" data-mode="ubereats" onclick="selectDeliveryMode('ubereats')">
             <span><i class="bi bi-box-arrow-up-right me-1"></i>Uber Eats</span>
             <small class="opacity-75">Passerelle</small>
-          </div>
+          </button>
         </div>
         <div class="col-6">
-          <div class="opn-mode-pill d-flex align-items-center justify-content-between" data-mode="deliveroo" onclick="selectDeliveryMode('deliveroo')">
+          <button type="button" class="opn-mode-pill w-100 d-flex align-items-center justify-content-between" data-mode="deliveroo" onclick="selectDeliveryMode('deliveroo')">
             <span><i class="bi bi-box-arrow-up-right me-1"></i>Deliveroo</span>
             <small class="opacity-75">Passerelle</small>
-          </div>
+          </button>
         </div>
       </div>
     </section>
@@ -141,7 +141,7 @@
     </section>
 
     <!-- 5. BARRE STICKY DE CATÉGORIES & RECHERCHE -->
-    <nav class="sticky-top" style="top: 58px; z-index: 1020;" aria-label="Catégories du menu">
+    <nav class="sticky-top opn-cat-sticky" aria-label="Catégories du menu">
       <div class="opn-cat-scroller" id="categoryPillsContainer">
         <!-- Injecté dynamiquement -->
       </div>
@@ -153,7 +153,7 @@
         <span class="input-group-text" style="background: var(--opn-paper-surface); border-color: var(--opn-border-strong); color: var(--opn-espresso);">
           <i class="bi bi-search"></i>
         </span>
-        <input type="search" id="searchInput" class="form-control" placeholder="Rechercher une recette, un ingrédient, une formule...">
+        <input type="search" id="searchInput" class="form-control" placeholder="Rechercher une recette, un ingrédient, une formule..." aria-label="Rechercher une recette, un ingrédient, une formule">
       </div>
     </div>
 
@@ -191,7 +191,7 @@
 
       <!-- Résultat du diagnostic de zone de livraison -->
       <div id="geoResultAlert" class="p-3 rounded-3 mb-3 d-flex align-items-start gap-2" style="background: var(--opn-olive-bg); border: 1px solid rgba(46, 74, 54, 0.3); color: var(--opn-olive);">
-        <i class="bi bi-check-circle-fill fs-5"></i>
+        <i id="geoStatusIcon" class="bi bi-check-circle-fill fs-5"></i>
         <div>
           <div class="fw-bold small" id="geoStatusTitle">Zone Interne Couverte (1,2 km de la pizzeria)</div>
           <div class="small" id="geoStatusDesc">28 Avenue Émile Cossonneau, 93160 Noisy-le-Grand • Livraison estimée en 20 min par notre livreur interne.</div>
@@ -280,7 +280,7 @@
         <span class="input-group-text" style="background: var(--opn-paper-surface); border-color: var(--opn-border-strong); color: var(--opn-espresso);">
           <i class="bi bi-tag"></i>
         </span>
-        <input type="text" id="promoCodeInput" class="form-control" placeholder="Code remise (ex : MMI2026 ou NOISY)">
+        <input type="text" id="promoCodeInput" class="form-control" placeholder="Code remise (ex : MMI2026 ou NOISY)" aria-label="Code remise">
         <button class="btn btn-opn-espresso" type="button" id="btnApplyPromo">Appliquer</button>
       </div>
       <div id="promoFeedback" class="small mb-2"></div>
@@ -339,8 +339,8 @@
 
       <!-- VUE DÉCONNECTÉ -->
       <div id="w3cAccountLoggedOut">
-        <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: var(--surface-paper); border: 1px solid var(--border-strong); margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center;">
-          <div>
+        <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: var(--surface-paper); border: 1px solid var(--border-strong); margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+          <div style="min-width: 0;">
             <div style="font-size: 0.8rem; font-weight: 700; color: var(--espresso);">Compte Démo Pré-rempli</div>
             <div style="font-size: 0.72rem; color: var(--espresso-soft);">Charger le profil Lucas Martin</div>
           </div>
@@ -418,10 +418,10 @@
       <!-- VUE CONNECTÉ -->
       <div id="w3cAccountLoggedIn" class="hidden">
         <div style="padding: 0.85rem; border-radius: var(--radius-sm); background: var(--surface-paper); border: 1px solid var(--border-subtle); margin-bottom: 0.85rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem;">
+            <div style="min-width: 0; flex: 1;">
               <strong id="w3cUserFullName" style="font-family: var(--font-heading); font-size: 1rem;">Lucas Martin</strong>
-              <div id="w3cUserEmail" style="font-size: 0.76rem; color: var(--espresso-soft);">lucas.martin@etudiant.uvsq.fr</div>
+              <div id="w3cUserEmail" style="font-size: 0.76rem; color: var(--espresso-soft); overflow-wrap: anywhere;">lucas.martin@etudiant.uvsq.fr</div>
             </div>
             <button type="button" class="w3c-btn w3c-btn-sm w3c-btn-outline" id="w3cBtnLogout">Déconnexion</button>
           </div>
@@ -507,7 +507,7 @@
 
           <!-- ÉTAPE A : FORMULAIRE DE PAIEMENT -->
           <div id="paymentStepForm">
-            <div class="opn-credit-card-preview mb-3">
+            <div class="opn-credit-card-preview mb-3" id="cardPreviewBox">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="small fw-semibold text-uppercase opacity-75">O'Pti Noisy • 3D Secure</span>
                 <i class="bi bi-shield-check fs-5"></i>
@@ -525,39 +525,46 @@
               </div>
             </div>
 
-            <div class="btn-group w-100 mb-3" role="group" aria-label="Méthode de paiement">
-              <input type="radio" class="btn-check" name="payMethod" id="payMethodCb" checked>
+            <div class="btn-group w-100 mb-3 opn-pay-methods" role="group" aria-label="Méthode de paiement">
+              <input type="radio" class="btn-check" name="payMethod" id="payMethodCb" value="cb" checked>
               <label class="btn btn-opn-outline btn-sm" for="payMethodCb"><i class="bi bi-credit-card me-1"></i>Carte Bancaire</label>
 
-              <input type="radio" class="btn-check" name="payMethod" id="payMethodApple">
+              <input type="radio" class="btn-check" name="payMethod" id="payMethodApple" value="apple_pay">
               <label class="btn btn-opn-outline btn-sm" for="payMethodApple"><i class="bi bi-apple me-1"></i>Apple Pay</label>
 
-              <input type="radio" class="btn-check" name="payMethod" id="payMethodGoogle">
+              <input type="radio" class="btn-check" name="payMethod" id="payMethodGoogle" value="google_pay">
               <label class="btn btn-opn-outline btn-sm" for="payMethodGoogle"><i class="bi bi-google me-1"></i>Google Pay</label>
             </div>
 
             <form id="onlinePaymentForm">
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1" for="inputCardHolder">Nom du titulaire *</label>
-                <input type="text" class="form-control form-control-sm" id="inputCardHolder" required value="LUCAS MARTIN">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1" for="inputCardNumber">Numéro de carte *</label>
-                <input type="text" class="form-control form-control-sm font-monospace" id="inputCardNumber" required maxlength="19" value="4970 1234 5678 2026">
-              </div>
-              <div class="row g-2 mb-3">
-                <div class="col-6">
-                  <label class="form-label small fw-semibold mb-1" for="inputCardExpiry">Expiration (MM/AA) *</label>
-                  <input type="text" class="form-control form-control-sm font-monospace" id="inputCardExpiry" required maxlength="5" value="10/28">
+              <div id="cbFieldsWrap">
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold mb-1" for="inputCardHolder">Nom du titulaire *</label>
+                  <input type="text" class="form-control form-control-sm" id="inputCardHolder" required value="LUCAS MARTIN">
                 </div>
-                <div class="col-6">
-                  <label class="form-label small fw-semibold mb-1" for="inputCardCvv">Code CVV *</label>
-                  <input type="password" class="form-control form-control-sm font-monospace" id="inputCardCvv" required maxlength="3" value="842">
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold mb-1" for="inputCardNumber">Numéro de carte *</label>
+                  <input type="text" class="form-control form-control-sm font-monospace" id="inputCardNumber" required maxlength="19" value="4970 1234 5678 2026">
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold mb-1" for="inputCardExpiry">Expiration (MM/AA) *</label>
+                    <input type="text" class="form-control form-control-sm font-monospace" id="inputCardExpiry" required maxlength="5" value="10/28">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-semibold mb-1" for="inputCardCvv">Code CVV *</label>
+                    <input type="password" class="form-control form-control-sm font-monospace" id="inputCardCvv" required maxlength="3" value="842">
+                  </div>
                 </div>
               </div>
 
+              <div id="expressPayInfo" class="d-none p-3 rounded-3 mb-3 text-center small" style="background: var(--opn-paper-surface); border: 1px solid var(--opn-border-strong);">
+                <div class="fw-bold mb-1" id="expressPayTitle">Paiement Express</div>
+                <div style="color: var(--opn-espresso-soft);" id="expressPayDesc">Validation sécurisée en un clic sur votre appareil.</div>
+              </div>
+
               <button type="submit" class="btn btn-opn-terracotta w-100 py-2">
-                <i class="bi bi-lock-fill me-1"></i> Confirmer et régler <span id="payModalSubmitAmount">25,40 €</span>
+                <i class="bi bi-lock-fill me-1"></i> <span id="paySubmitVerb">Confirmer et régler</span> <span id="payModalSubmitAmount">25,40 €</span>
               </button>
             </form>
           </div>
@@ -575,20 +582,20 @@
                 <i class="bi bi-check-circle-fill fs-5" style="color: var(--opn-olive);"></i>
                 <div>
                   <div class="fw-bold small">1. Règlement en ligne validé</div>
-                  <small style="color: var(--opn-espresso-soft);">Transaction bancaire acceptée</small>
+                  <small style="color: var(--opn-espresso-soft);" id="trackStep1Sub">Transaction bancaire acceptée</small>
                 </div>
               </div>
               <div class="opn-tracker-step current" id="trackStep2">
                 <i class="bi bi-fire fs-5" style="color: var(--opn-terracotta);"></i>
                 <div>
-                  <div class="fw-bold small">2. Enfourne au four à bois (400 °C)</div>
+                  <div class="fw-bold small">2. Cuisson au four à bois (400 °C)</div>
                   <small style="color: var(--opn-espresso-soft);">Façonnage et cuisson minute</small>
                 </div>
               </div>
               <div class="opn-tracker-step" id="trackStep3">
-                <i class="bi bi-bicycle fs-5" style="color: var(--opn-espresso-soft);"></i>
+                <i class="bi bi-bicycle fs-5" style="color: var(--opn-espresso-soft);" id="trackStep3Icon"></i>
                 <div>
-                  <div class="fw-bold small">3. Livraison géolocalisée en route</div>
+                  <div class="fw-bold small" id="trackStep3Title">3. Livraison géolocalisée en route</div>
                   <small style="color: var(--opn-espresso-soft);" id="trackStep3Sub">Arrivée estimée dans 20 min</small>
                 </div>
               </div>
@@ -638,7 +645,7 @@
             <a href="https://www.ubereats.com/fr" target="_blank" rel="noopener noreferrer" class="btn btn-lg fw-bold rounded-2" id="gatewayExternalLink">
               Ouvrir la plateforme partenaire <i class="bi bi-box-arrow-up-right ms-1"></i>
             </a>
-            <button type="button" class="btn btn-sm btn-opn-outline" data-bs-dismiss="modal" onclick="selectDeliveryMode('livraison_interne')">
+            <button type="button" class="btn btn-sm btn-opn-outline" id="btnPreferInternalGateway">
               Préférer la livraison interne O'Pti Noisy (offerte dès 18 €)
             </button>
           </div>
@@ -648,7 +655,7 @@
   </div>
 
   <!-- TOAST NOTIFICATION BOOTSTRAP -->
-  <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1090;">
+  <div class="toast-container position-fixed start-50 translate-middle-x p-3" style="top: 62px; z-index: 1090;">
     <div id="appToast" class="toast align-items-center border-0 rounded-2 px-2" style="background: var(--opn-espresso); color: #fff;" role="alert" aria-live="assertive" aria-atomic="true">
       <div class="d-flex">
         <div class="toast-body fw-semibold small" id="appToastMessage">
@@ -660,9 +667,9 @@
   </div>
 
   <!-- SCRIPTS -->
-  <script src="../shared/data.js?v=9"></script>
+  <script src="../shared/data.js?v=10"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="js/app-bootstrap.js?v=9"></script>
+  <script src="js/app-bootstrap.js?v=10"></script>
 </body>
 </html>
