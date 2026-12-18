@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#F6F1E9">
   <meta name="description" content="O'Pti Noisy Pizza — Site mobile de commande de pizzas artisanales (26, 31, 40 cm), paiement en ligne, livraison géolocalisée interne et passerelles Uber Eats / Deliveroo.">
   <title>O'Pti Noisy — Forno a Legna (Version Bootstrap 5)</title>
+  <link rel="icon" type="image/png" href="../assets/img/logo-optinoisy.png">
+  <link rel="apple-touch-icon" href="../assets/img/logo-optinoisy.png">
 
   <!-- Google Fonts : Fraunces (Titres éditoriaux) & Plus Jakarta Sans (Corps UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +22,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <!-- Styles personnalisés O'Pti Noisy (Direction Trattoria Éditoriale) -->
-  <link rel="stylesheet" href="css/custom-bootstrap.css?v=8">
+  <link rel="stylesheet" href="css/custom-bootstrap.css?v=9">
 </head>
 <body>
 
@@ -30,7 +32,7 @@
     <!-- 1. TOP NAVBAR FIXE MOBILE (Identique à la version W3C) -->
     <header class="opn-top-navbar">
       <a href="#topApp" class="opn-brand-logo">
-        <span class="opn-brand-monogram" aria-hidden="true">ON</span>
+        <img src="../assets/img/logo-optinoisy.png" alt="Logo O'Pti Noisy Pizza" class="opn-brand-img" width="49" height="44">
         <span>
           <span class="opn-brand-title">O'Pti Noisy</span>
           <span class="opn-brand-subtitle">Forno a Legna • Bootstrap 5</span>
@@ -139,7 +141,7 @@
     </section>
 
     <!-- 5. BARRE STICKY DE CATÉGORIES & RECHERCHE -->
-    <nav class="sticky-top" style="top: 55px; z-index: 1020;" aria-label="Catégories du menu">
+    <nav class="sticky-top" style="top: 58px; z-index: 1020;" aria-label="Catégories du menu">
       <div class="opn-cat-scroller" id="categoryPillsContainer">
         <!-- Injecté dynamiquement -->
       </div>
@@ -224,6 +226,7 @@
 
     <!-- 8. FOOTER MOBILE -->
     <footer class="px-3 py-4 text-center small" style="border-top: 1px solid var(--opn-border); color: var(--opn-espresso-soft);">
+      <img src="../assets/img/logo-optinoisy.png" alt="Logo O'Pti Noisy Pizza" class="opn-footer-logo" width="93" height="84">
       <div class="fw-bold font-heading mb-1" style="color: var(--opn-espresso); font-size: 1rem;">O'Pti Noisy — Forno a Legna</div>
       <div>14 Rue de la République, 93160 Noisy-le-Grand • 01 43 05 26 40</div>
       <div class="mt-3 d-flex justify-content-center gap-2">

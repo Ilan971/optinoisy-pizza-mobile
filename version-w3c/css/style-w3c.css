@@ -95,7 +95,8 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.65rem 1rem;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
   background-color: var(--bg-cream);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -103,40 +104,44 @@ select {
 .w3c-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   text-decoration: none;
   color: var(--espresso);
+  min-width: 0;
 }
 
-.w3c-brand-monogram {
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-  background-color: var(--espresso);
-  color: var(--surface-paper);
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 1.05rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.w3c-brand-img {
+  height: 44px;
+  width: auto;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+}
+
+.w3c-footer-logo {
+  height: 84px;
+  width: auto;
+  display: block;
+  margin: 0 auto 0.65rem;
+  object-fit: contain;
 }
 
 .w3c-brand-title {
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   line-height: 1.1;
   display: block;
 }
 
 .w3c-brand-sub {
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--terracotta);
   font-weight: 700;
   display: block;
+  line-height: 1.45;
 }
 
 .w3c-header-actions {
@@ -394,7 +399,7 @@ select {
 /* Barre de Catégories Sticky */
 .w3c-cat-nav {
   position: sticky;
-  top: 56px;
+  top: 58px;
   z-index: 90;
   display: flex;
   gap: 0.45rem;

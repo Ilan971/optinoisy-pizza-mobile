@@ -74,7 +74,8 @@ h1, h2, h3, h4, h5, .font-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.65rem 1rem;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
   background-color: var(--opn-cream-bg);
   border-bottom: 1px solid var(--opn-border);
 }
@@ -82,42 +83,45 @@ h1, h2, h3, h4, h5, .font-heading {
 .opn-brand-logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   text-decoration: none;
   color: var(--opn-espresso);
+  min-width: 0;
 }
 
-.opn-brand-monogram {
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-  background-color: var(--opn-espresso);
-  color: var(--opn-paper-surface);
-  font-family: 'Fraunces', Georgia, serif;
-  font-weight: 700;
-  font-size: 1.05rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.opn-brand-img {
+  height: 44px;
+  width: auto;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+}
+
+.opn-footer-logo {
+  height: 84px;
+  width: auto;
+  display: block;
+  margin: 0 auto 0.65rem;
+  object-fit: contain;
 }
 
 .opn-brand-title {
   font-family: 'Fraunces', Georgia, serif;
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   line-height: 1.1;
   display: block;
   color: var(--opn-espresso);
 }
 
 .opn-brand-subtitle {
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--opn-terracotta);
   font-weight: 700;
   display: block;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .opn-header-actions {
